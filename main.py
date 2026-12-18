@@ -118,6 +118,16 @@ def validate_entry(text):
         failures.append("program-shape: entry lacks JSON parse/stringify")
     if "stdout" not in text:
         failures.append("program-shape: entry never writes to stdout")
+    if "console.log" in text:
+        failures.append(
+            "output-discipline: entry uses console.log, which "
+            "would add stdout noise beyond the JSON array"
+        )
+    if not text.endswith("\n") or text.endswith("\n\n"):
+        failures.append(
+            "output-discipline: entry source must end with "
+            "exactly one trailing newline"
+        )
     return failures
 
 
@@ -141,7 +151,8 @@ def check_entry():
                 )
         else:
             print(
-                "check %s OK: %d chars, %d bytes"
+                "check %s OK: %d chars, %d bytes, "
+                "stdout-discipline clean"
                 % (name, len(text), byte_count)
             )
     return 0 if ok else 1
